@@ -32,13 +32,15 @@ jobs:
           channel: 'stable'
           cache: true
 
-      # ШАГ flutter create . УДАЛЕН, так как папки уже есть в репозитории
-
       - name: Install dependencies
         run: flutter pub get
 
+      # --- СБОРКА И ДЕПЛОЙ ВЕБА ---
       - name: Build Web
-        run: flutter build web --release --base-href "/apk/"
+        run: |
+          # Создаем папку web (так как её нет в репозитории)
+          flutter create . --platforms web
+          flutter build web --release --base-href "/apk/"
 
       - name: Push web to gh-pages
         run: |
@@ -52,14 +54,20 @@ jobs:
           git branch -M gh-pages
           git push --force https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:gh-pages
 
+      # --- СБОРКА APK ---
       - name: Build APK
         run: |
-          # Отключаем Lint, чтобы избежать ошибки сборки firebase_core
+          # Создаем папку android (так как её нет в репозитории)
+          flutter create . --platforms android
+          
+          # Отключаем проверку Lint
           echo -e "\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}" >> android/app/build.gradle
+          
+          # Собираем
           flutter build apk --release
 
       - name: Upload APK
-        uses: actions/upload-artifact@v6 # Обновлено с v4, чтобы убрать предупреждение Node.js
+        uses: actions/upload-artifact@v6
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
