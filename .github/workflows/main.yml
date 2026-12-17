@@ -38,9 +38,9 @@ jobs:
       # --- СБОРКА И ДЕПЛОЙ ВЕБА ---
       - name: Build Web
         run: |
-          # Создаем папку web (так как её нет в репозитории)
-          flutter create . --platforms web
-          flutter build web --release --base-href "/apk/"
+          flutter build web --release \
+            --base-href "/${{ github.event.repository.name }}/" \
+            --source-maps
 
       - name: Push web to gh-pages
         run: |
@@ -57,13 +57,10 @@ jobs:
       # --- СБОРКА APK ---
       - name: Build APK
         run: |
-          # Создаем папку android (так как её нет в репозитории)
-          flutter create . --platforms android
-          
-          # Отключаем проверку Lint
-          echo -e "\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}" >> android/app/build.gradle
-          
-          # Собираем
+          # Папка android должна уже быть в репозитории.
+          # Если её нет — раскомментируйте строку ниже (один раз):
+          # flutter create . --platforms android
+
           flutter build apk --release
 
       - name: Upload APK
