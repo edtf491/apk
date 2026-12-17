@@ -34,10 +34,11 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
       - name: Create web platform files
         run: flutter create . --platforms web
 
-      # --- СБОРКА И ДЕПЛОЙ ВЕБА ---
+
       - name: Build Web
         run: |
           flutter build web --release \
@@ -56,6 +57,10 @@ jobs:
           git branch -M gh-pages
           git push --force https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:gh-pages
 
+
+      - name: Create android platform files
+        run: flutter create . --platforms android
+      
       # --- СБОРКА APK ---
       - name: Build APK
         run: |
