@@ -41,9 +41,9 @@ jobs:
 
       - name: Build Web
         run: |
-          flutter build web --release \
-            --base-href "/${{ github.event.repository.name }}/" \
-            --source-maps
+            flutter build web --release \
+              --base-href "/apk/" \
+              --source-maps
 
       - name: Push web to gh-pages
         run: |
